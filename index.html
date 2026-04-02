@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0F172A">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Q4 Tracker</title>
+<style>
+:root{--bg:#0F172A;--card:#1E293B;--card2:#334155;--blue:#3B82F6;--blue2:#2563EB;--green:#22C55E;--gbg:#052E16;--yellow:#F59E0B;--ybg:#422006;--red:#EF4444;--rbg:#450A0A;--purple:#A78BFA;--pbg:#2E1065;--cyan:#06B6D4;--gray:#94A3B8;--text:#F1F5F9;--text2:#CBD5E1;--text3:#64748B;--border:#334155;--sh:0 2px 8px rgba(0,0,0,.3);--rad:14px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;padding-bottom:72px;-webkit-tap-highlight-color:transparent}
+::-webkit-scrollbar{display:none}
+
+/* Header */
+.hdr{background:linear-gradient(135deg,#0F172A,#1E3A5F);padding:14px 16px 10px;position:sticky;top:0;z-index:100;border-bottom:1px solid var(--border)}
+.hdr h1{font-size:17px;font-weight:700;color:var(--text)}
+.hdr .sub{font-size:11px;color:var(--text3);margin-top:1px}
+.ubar{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.usel{background:var(--card);border:1px solid var(--border);color:var(--text);padding:5px 10px;border-radius:8px;font-size:12px;outline:0}
+.usel option{background:var(--card);color:var(--text)}
+.ddt{font-size:11px;color:var(--text3)}
+
+/* Bottom Nav */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;justify-content:space-around;padding:6px 0 max(env(safe-area-inset-bottom),6px);border-top:1px solid var(--border);z-index:100}
+.nb{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 4px;border:0;background:0;color:var(--text3);font-size:9px;font-weight:500;cursor:pointer;transition:.2s}
+.nb.on{color:var(--blue)}
+.nb svg{width:20px;height:20px}
+
+/* Tabs */
+.tc{display:none;padding:14px}.tc.on{display:block}
+
+/* KPI */
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.kc{background:var(--card);border-radius:var(--rad);padding:12px 8px;text-align:center;border:1px solid var(--border)}
+.kc .kl{font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.kc .kv{font-size:22px;font-weight:800;margin-top:2px}
+.kc.gn .kv{color:var(--green)}.kc.yl .kv{color:var(--yellow)}.kc.rd .kv{color:var(--red)}.kc.pr .kv{color:var(--purple)}.kc.bl .kv{color:var(--blue)}.kc.cy .kv{color:var(--cyan)}
+
+/* Section */
+.sec{background:var(--card);border-radius:var(--rad);padding:14px;margin-bottom:10px;border:1px solid var(--border)}
+.st{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* Client Card */
+.cc{background:var(--card);border-radius:var(--rad);padding:12px;margin-bottom:8px;border:1px solid var(--border);border-left:4px solid var(--blue);cursor:pointer;transition:.15s}
+.cc:active{transform:scale(.98);background:var(--card2)}
+.cc.brd{border-left-color:var(--red)}.cc.done{border-left-color:var(--green)}
+.cn{font-size:14px;font-weight:700;color:var(--text)}.co{font-size:11px;color:var(--text3);margin-top:1px}
+.cm{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.bg{display:inline-flex;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:600}
+.bg-s{background:rgba(59,130,246,.15);color:var(--blue)}
+.bg-ip{background:var(--ybg);color:var(--yellow)}.bg-cp{background:var(--gbg);color:var(--green)}.bg-bl{background:var(--rbg);color:var(--red)}.bg-ns{background:var(--card2);color:var(--text3)}
+.bg-hi{background:var(--rbg);color:var(--red)}.bg-md{background:var(--ybg);color:var(--yellow)}.bg-lo{background:var(--gbg);color:var(--green)}
+.bg-pr{background:var(--pbg);color:var(--purple)}
+.ca{font-size:11px;color:var(--text3);margin-top:6px}.ca strong{color:var(--text2)}
+.pb{height:5px;background:var(--card2);border-radius:3px;margin-top:6px;overflow:hidden}
+.pf{height:100%;border-radius:3px}.pf.lo{background:var(--red)}.pf.mi{background:var(--yellow)}.pf.hi{background:var(--green)}
+
+/* Follow-up alert */
+.fu-alert{background:linear-gradient(135deg,var(--rbg),#7F1D1D);border:1px solid #991B1B;border-radius:var(--rad);padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.fu-alert .fu-icon{font-size:24px}.fu-alert .fu-text{flex:1}.fu-alert .fu-title{font-size:13px;font-weight:700;color:var(--red)}
+.fu-alert .fu-sub{font-size:11px;color:#FCA5A5;margin-top:2px}
+
+/* Task Card */
+.tkc{background:var(--card);border-radius:var(--rad);padding:10px 12px;margin-bottom:6px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+.tkc:active{background:var(--card2)}
+.tkt{font-size:12px;font-weight:600;color:var(--text)}.tks{font-size:10px;color:var(--text3);margin-top:2px}
+.tkd{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.tkd.ov{background:var(--rbg);color:var(--red)}.tkd.sn{background:var(--ybg);color:var(--yellow)}.tkd.ok{background:var(--gbg);color:var(--green)}
+
+/* Team Card */
+.tmc{background:var(--card);border-radius:var(--rad);padding:12px;margin-bottom:8px;border:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex-shrink:0}
+.tn{font-size:13px;font-weight:700;color:var(--text)}.tr{font-size:10px;color:var(--text3)}
+.ts{display:flex;gap:8px;margin-top:3px}.tst{font-size:10px;color:var(--text3)}.tst strong{color:var(--text2)}
+.wb{font-size:10px;font-weight:600;padding:3px 7px;border-radius:5px;white-space:nowrap}
+.wf{background:var(--gbg);color:var(--green)}.wbl{background:var(--ybg);color:var(--yellow)}.wo{background:var(--rbg);color:var(--red)}
+
+/* Podcast */
+.pc{background:var(--card);border-radius:var(--rad);padding:12px;margin-bottom:8px;border:1px solid var(--border)}
+.pcn{font-size:13px;font-weight:700;color:var(--text)}.pcd{font-size:10px;color:var(--text3);margin-top:1px}
+.psg{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.ps{display:flex;align-items:center;gap:5px;font-size:11px;padding:5px 7px;border-radius:5px}
+.ps.dn{background:var(--gbg);color:var(--green)}.ps.wp{background:var(--ybg);color:var(--yellow)}.ps.pd{background:var(--card2);color:var(--text3)}
+
+/* Communication Log */
+.cl-card{background:var(--card);border-radius:var(--rad);padding:12px;margin-bottom:6px;border:1px solid var(--border)}
+.cl-top{display:flex;justify-content:space-between;align-items:start}
+.cl-type{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px}
+.cl-call{background:rgba(59,130,246,.15);color:var(--blue)}.cl-email{background:rgba(167,139,250,.15);color:var(--purple)}.cl-meeting{background:rgba(6,182,212,.15);color:var(--cyan)}.cl-note{background:var(--card2);color:var(--text3)}
+.cl-client{font-size:13px;font-weight:600;color:var(--text)}.cl-summary{font-size:12px;color:var(--text2);margin-top:4px}
+.cl-meta{font-size:10px;color:var(--text3);margin-top:4px}
+
+/* Activity */
+.ai{padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}.ai:last-child{border:0}
+.at{font-size:10px;color:var(--text3)}.atx{margin-top:2px;color:var(--text2)}.atx strong{color:var(--text)}
+.ao{text-decoration:line-through;color:var(--text3)}.an{color:var(--green);font-weight:600}
+
+/* Pipeline */
+.pip{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2)}.pip:last-child{border:0}
+.pipc{min-width:24px;height:24px;background:rgba(59,130,246,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--blue);font-size:12px}
+.pipb{flex:0 0 70px;margin-left:8px;height:6px;background:var(--card2);border-radius:3px;overflow:hidden}
+.pipf{height:100%;background:var(--blue);border-radius:3px}
+
+/* Search & Filters */
+.sb{position:relative;margin-bottom:10px}
+.sb input{width:100%;padding:9px 10px 9px 34px;border:1px solid var(--border);border-radius:10px;font-size:13px;outline:0;background:var(--card);color:var(--text)}
+.sb input:focus{border-color:var(--blue)}
+.sb input::placeholder{color:var(--text3)}
+.sb svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text3)}
+.fc{display:flex;gap:5px;overflow-x:auto;padding:3px 0 10px}
+.fch{padding:5px 12px;border-radius:18px;font-size:11px;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--text3);white-space:nowrap;cursor:pointer}
+.fch.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* FAB */
+.fab{position:fixed;bottom:78px;right:14px;width:48px;height:48px;border-radius:50%;background:var(--blue);color:#fff;border:0;font-size:26px;box-shadow:0 4px 15px rgba(59,130,246,.4);cursor:pointer;z-index:50;display:flex;align-items:center;justify-content:center}
+.fab:active{transform:scale(.9)}
+
+/* Modal */
+.mo{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:200;align-items:flex-end;justify-content:center}
+.mo.sh{display:flex}
+.md{background:var(--bg);border-radius:18px 18px 0 0;width:100%;max-width:500px;max-height:85vh;overflow-y:auto;padding:18px;border-top:1px solid var(--border);animation:su .3s ease}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mh{width:36px;height:4px;background:var(--card2);border-radius:2px;margin:0 auto 14px}
+.md h2{font-size:16px;color:var(--text);margin-bottom:14px}
+.fg{margin-bottom:12px}
+.fl{font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:block;text-transform:uppercase;letter-spacing:.4px}
+.fi,.fs,.fta{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;background:var(--card);color:var(--text);outline:0}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--blue)}
+.fta{resize:vertical;min-height:50px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:flex;align-items:center;justify-content:center;padding:11px 16px;border:0;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;width:100%}
+.btn:active{opacity:.8}
+.bp{background:var(--blue);color:#fff}.bs{background:var(--green);color:#fff}
+.bo{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.br{display:flex;gap:8px;margin-top:14px}.br .btn{flex:1}
+.empty{text-align:center;color:var(--text3);padding:40px 20px;font-size:13px}
+.empty-icon{font-size:40px;margin-bottom:8px;opacity:.5}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>Quad 4 Consulting</h1>
+  <div class="sub">Client Pipeline & Operations Tracker</div>
+  <div class="ubar">
+    <select class="usel" id="curUser" onchange="switchUser()">
+      <option value="Doug">Doug</option>
+      <option value="Satish" selected>Satish</option>
+      <option value="Michael Grynberg">Michael Grynberg</option>
+      <option value="Joe Francesco">Joe Francesco</option>
+      <option value="Al Francesco">Al Francesco</option>
+    </select>
+    <span class="ddt" id="ddt"></span>
+  </div>
+</div>
+
+<div class="tc on" id="tab-dash"><div class="kgrid" id="kpiG"></div><div id="fuAlerts"></div><div class="sec"><div class="st">&#128202; Pipeline by Stage</div><div id="pipS"></div></div><div class="sec"><div class="st">&#128276; Recent Activity</div><div id="actF"></div></div></div>
+
+<div class="tc" id="tab-pipe">
+  <div class="sb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="srcC" placeholder="Search clients..." oninput="rClients()"></div>
+  <div class="fc" id="sFilt"><button class="fch on" onclick="fStat('all',this)">All</button><button class="fch" onclick="fStat('In Progress',this)">In Progress</button><button class="fch" onclick="fStat('Completed',this)">Completed</button><button class="fch" onclick="fStat('Blocked',this)">Blocked</button><button class="fch" onclick="fStat('Not Started',this)">Not Started</button></div>
+  <div id="cList"></div>
+</div>
+
+<div class="tc" id="tab-task">
+  <div class="fc" id="tFilt"><button class="fch on" onclick="fTask('all',this)">All</button><button class="fch" onclick="fTask('mine',this)">My Tasks</button><button class="fch" onclick="fTask('overdue',this)">Overdue</button><button class="fch" onclick="fTask('Blocked',this)">Blocked</button></div>
+  <div id="tList"></div>
+</div>
+
+<div class="tc" id="tab-team"><div id="tmList"></div></div>
+
+<div class="tc" id="tab-comm">
+  <div class="fc" id="cFilt"><button class="fch on" onclick="fComm('all',this)">All</button><button class="fch" onclick="fComm('Call',this)">Calls</button><button class="fch" onclick="fComm('Email',this)">Emails</button><button class="fch" onclick="fComm('Meeting',this)">Meetings</button></div>
+  <div id="commList"></div>
+</div>
+
+<div class="tc" id="tab-pod"><div id="pdList"></div></div>
+
+<button class="fab" onclick="openAdd()">+</button>
+
+<div class="bnav">
+  <button class="nb on" onclick="sTab('dash',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Home</button>
+  <button class="nb" onclick="sTab('pipe',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Pipeline</button>
+  <button class="nb" onclick="sTab('task',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tasks</button>
+  <button class="nb" onclick="sTab('comm',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Comms</button>
+  <button class="nb" onclick="sTab('team',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Team</button>
+</div>
+
+<div class="mo" id="moO" onclick="clMo(event)"><div class="md" id="moC"></div></div>
+
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+const ST=["1. Invite to Podcast","2. Pre-Analysis","3. Podcast Recording","4. Generate AI Report","5. Edit Podcast","6. Send for Approval","7. Revisions","8. Scope of Work","9. Contract Signed","10. Counter Sign","11. Implementation"];
+const STATS=["Not Started","In Progress","Completed","Blocked"];
+const PRI=["High","Medium","Low"];
+const TM=[{n:"Doug",c:"#3B82F6"},{n:"Satish",c:"#22C55E"},{n:"Michael Grynberg",c:"#A78BFA"},{n:"Joe Francesco",c:"#F59E0B"},{n:"Al Francesco",c:"#EF4444"}];
+const COMM_TYPES=["Call","Email","Meeting","Note"];
+
+let curU="Satish",sFlt="all",tFlt="all",cFlt="all";
+let clients=[],tasks=[],pods=[],aLog=[],comms=[];
+
+function save(){try{localStorage.setItem('q4v2_c',JSON.stringify(clients));localStorage.setItem('q4v2_t',JSON.stringify(tasks));localStorage.setItem('q4v2_p',JSON.stringify(pods));localStorage.setItem('q4v2_l',JSON.stringify(aLog));localStorage.setItem('q4v2_cm',JSON.stringify(comms));localStorage.setItem('q4v2_u',curU)}catch(e){}}
+function load(){try{
+  let c=localStorage.getItem('q4v2_c');if(c)clients=JSON.parse(c);
+  let t=localStorage.getItem('q4v2_t');if(t)tasks=JSON.parse(t);
+  let p=localStorage.getItem('q4v2_p');if(p)pods=JSON.parse(p);
+  let l=localStorage.getItem('q4v2_l');if(l)aLog=JSON.parse(l);
+  let cm=localStorage.getItem('q4v2_cm');if(cm)comms=JSON.parse(cm);
+  let u=localStorage.getItem('q4v2_u');if(u){curU=u;document.getElementById('curUser').value=u}
+}catch(e){}}
+load();
+
+function gProg(s){const i=ST.indexOf(s);return i>=0?Math.round(((i+1)/11)*100):0}
+function dRem(d){if(!d)return null;const t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);return Math.ceil((dd-t)/864e5)}
+function fmtD(d){if(!d)return"—";return new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric"})}
+function stCls(s){return s==="Completed"?"bg-cp":s==="In Progress"?"bg-ip":s==="Blocked"?"bg-bl":"bg-ns"}
+function prCls(p){return p==="High"?"bg-hi":p==="Medium"?"bg-md":"bg-lo"}
+function logA(cl,f,ov,nv){const n=new Date(),ts=n.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});aLog.unshift({t:ts,cl,f,ov,nv,u:curU});if(aLog.length>300)aLog.length=300;save()}
+function tmColor(name){const m=TM.find(t=>t.n===name);return m?m.c:"#64748B"}
+
+function sTab(t,b){document.querySelectorAll('.tc').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));document.getElementById('tab-'+t).classList.add('on');b.classList.add('on');rAll()}
+function switchUser(){curU=document.getElementById('curUser').value;save();rAll()}
+
+// ── DASHBOARD ──
+function rDash(){
+  const tot=clients.length,ip=clients.filter(c=>c.status==="In Progress").length,cp=clients.filter(c=>c.status==="Completed").length,bl=clients.filter(c=>c.status==="Blocked").length;
+  const ot=tasks.filter(t=>t.status!=="Completed"&&dRem(t.due)!==null&&dRem(t.due)<0).length,at=tasks.filter(t=>t.status==="In Progress").length;
+  document.getElementById('kpiG').innerHTML=`
+    <div class="kc cy"><div class="kl">Clients</div><div class="kv">${tot}</div></div>
+    <div class="kc yl"><div class="kl">Active Tasks</div><div class="kv">${at}</div></div>
+    <div class="kc rd"><div class="kl">Overdue</div><div class="kv">${ot}</div></div>
+    <div class="kc gn"><div class="kl">Completed</div><div class="kv">${cp}</div></div>
+    <div class="kc pr"><div class="kl">Blocked</div><div class="kv">${bl}</div></div>
+    <div class="kc bl"><div class="kl">Pipeline</div><div class="kv">${tot-cp}</div></div>`;
+
+  // Follow-up alerts
+  const overdueFU=clients.filter(c=>c.follow&&dRem(c.follow)<0&&c.status!=="Completed");
+  const todayFU=clients.filter(c=>c.follow&&dRem(c.follow)===0&&c.status!=="Completed");
+  const soonFU=clients.filter(c=>c.follow&&dRem(c.follow)>0&&dRem(c.follow)<=3&&c.status!=="Completed");
+  let alerts='';
+  if(overdueFU.length)alerts+=`<div class="fu-alert"><div class="fu-icon">&#9888;</div><div class="fu-text"><div class="fu-title">${overdueFU.length} OVERDUE Follow-up${overdueFU.length>1?'s':''}</div><div class="fu-sub">${overdueFU.map(c=>c.name).join(', ')}</div></div></div>`;
+  if(todayFU.length)alerts+=`<div class="fu-alert" style="background:linear-gradient(135deg,var(--ybg),#78350F);border-color:#B45309"><div class="fu-icon">&#128197;</div><div class="fu-text"><div class="fu-title" style="color:var(--yellow)">${todayFU.length} Follow-up${todayFU.length>1?'s':''} DUE TODAY</div><div class="fu-sub" style="color:#FCD34D">${todayFU.map(c=>c.name).join(', ')}</div></div></div>`;
+  if(soonFU.length)alerts+=`<div class="fu-alert" style="background:var(--card);border-color:var(--border)"><div class="fu-icon">&#128276;</div><div class="fu-text"><div class="fu-title" style="color:var(--cyan)">${soonFU.length} Follow-up${soonFU.length>1?'s':''} in next 3 days</div><div class="fu-sub" style="color:var(--text2)">${soonFU.map(c=>c.name+' ('+fmtD(c.follow)+')').join(', ')}</div></div></div>`;
+  document.getElementById('fuAlerts').innerHTML=alerts;
+
+  const mx=Math.max(...ST.map(s=>clients.filter(c=>c.stage===s).length),1);
+  document.getElementById('pipS').innerHTML=ST.map(s=>{const n=clients.filter(c=>c.stage===s).length;return`<div class="pip"><span style="flex:1">${s.replace(/^\d+\.\s/,'')}</span><span class="pipc">${n}</span><div class="pipb"><div class="pipf" style="width:${(n/mx)*100}%"></div></div></div>`}).join('')||'<div class="empty">No clients yet</div>';
+
+  document.getElementById('actF').innerHTML=aLog.length?aLog.slice(0,10).map(a=>`<div class="ai"><div class="at">${a.t} &middot; ${a.u}</div><div class="atx"><strong>${a.cl}</strong> — ${a.f}: <span class="ao">${a.ov}</span> &rarr; <span class="an">${a.nv}</span></div></div>`).join(''):'<div class="empty">No activity yet. Start by adding a client!</div>';
+}
+
+// ── PIPELINE ──
+function fStat(s,b){sFlt=s;document.querySelectorAll('#sFilt .fch').forEach(x=>x.classList.remove('on'));b.classList.add('on');rClients()}
+function rClients(){
+  const q=(document.getElementById('srcC')?.value||'').toLowerCase();
+  let ls=clients.filter(c=>{const ms=!q||c.name.toLowerCase().includes(q)||c.comp.toLowerCase().includes(q);const mf=sFlt==='all'||c.status===sFlt;return ms&&mf});
+  document.getElementById('cList').innerHTML=ls.length?ls.map(c=>{const p=gProg(c.stage),pc=p>=75?'hi':p>=25?'mi':'lo',bc=c.status==='Blocked'?'brd':c.status==='Completed'?'done':'';
+    const fuD=dRem(c.follow);let fuTag='';if(fuD!==null&&c.status!=='Completed'){if(fuD<0)fuTag='<span class="bg bg-hi" style="font-size:9px">OVERDUE</span>';else if(fuD===0)fuTag='<span class="bg bg-md" style="font-size:9px">TODAY</span>';else if(fuD<=3)fuTag='<span class="bg bg-lo" style="font-size:9px">'+fuD+'d</span>'}
+    return`<div class="cc ${bc}" onclick='oEC(${c.id})'><div style="display:flex;justify-content:space-between;align-items:start"><div><div class="cn">${c.name}</div><div class="co">${c.comp}</div></div><div style="display:flex;gap:4px;align-items:center">${fuTag}<span class="bg ${prCls(c.pri)}">${c.pri}</span></div></div><div class="cm"><span class="bg bg-s">${c.stage.replace(/^\d+\.\s/,'')}</span><span class="bg ${stCls(c.status)}">${c.status}</span><span class="bg bg-pr">${p}%</span></div><div class="pb"><div class="pf ${pc}" style="width:${p}%"></div></div><div class="ca"><strong>Next:</strong> ${c.next||'—'} &middot; <strong>Owner:</strong> <span style="color:${tmColor(c.owner)}">${c.owner}</span></div></div>`}).join(''):'<div class="empty"><div class="empty-icon">&#128203;</div>No clients yet.<br>Tap + to add your first client.</div>';
+}
+
+// ── TASKS ──
+function fTask(f,b){tFlt=f;document.querySelectorAll('#tFilt .fch').forEach(x=>x.classList.remove('on'));b.classList.add('on');rTasks()}
+function rTasks(){
+  let ls=tasks;if(tFlt==='mine')ls=ls.filter(t=>t.to===curU);else if(tFlt==='overdue')ls=ls.filter(t=>t.status!=='Completed'&&dRem(t.due)<0);else if(tFlt==='Blocked')ls=ls.filter(t=>t.status==='Blocked');
+  document.getElementById('tList').innerHTML=ls.length?ls.map(t=>{const d=dRem(t.due);let dl,dc;if(t.status==='Completed'){dl='Done';dc='ok'}else if(d===null){dl='No date';dc='ok'}else if(d<0){dl=Math.abs(d)+'d overdue';dc='ov'}else if(d<=2){dl=d+'d left';dc='sn'}else{dl=d+'d left';dc='ok'}
+    return`<div class="tkc" onclick='oET("${t.id}")'><div style="flex:1"><div class="tkt">${t.desc}</div><div class="tks">${t.client} &middot; <span style="color:${tmColor(t.to)}">${t.to}</span> &middot; <span class="bg ${stCls(t.status)}" style="padding:1px 5px;font-size:9px">${t.status}</span></div></div><span class="tkd ${dc}">${dl}</span></div>`}).join(''):'<div class="empty"><div class="empty-icon">&#9745;</div>No tasks yet.<br>Tap + to create a task.</div>';
+}
+
+// ── COMMS ──
+function fComm(f,b){cFlt=f;document.querySelectorAll('#cFilt .fch').forEach(x=>x.classList.remove('on'));b.classList.add('on');rComms()}
+function rComms(){
+  let ls=comms;if(cFlt!=='all')ls=ls.filter(c=>c.type===cFlt);
+  document.getElementById('commList').innerHTML=ls.length?ls.map(c=>{const tc=c.type==='Call'?'cl-call':c.type==='Email'?'cl-email':c.type==='Meeting'?'cl-meeting':'cl-note';
+    return`<div class="cl-card"><div class="cl-top"><div class="cl-client">${c.client}</div><span class="cl-type ${tc}">${c.type}</span></div><div class="cl-summary">${c.summary}</div><div class="cl-meta">${c.date} &middot; By <span style="color:${tmColor(c.by)}">${c.by}</span></div></div>`}).join(''):'<div class="empty"><div class="empty-icon">&#128172;</div>No communications logged.<br>Tap + to log a call, email, or meeting.</div>';
+}
+
+// ── TEAM ──
+function rTeam(){
+  document.getElementById('tmList').innerHTML=TM.map(m=>{const mt=tasks.filter(t=>t.to===m.n),tot=mt.length,dn=mt.filter(t=>t.status==='Completed').length,op=tot-dn,ov=mt.filter(t=>t.status!=='Completed'&&dRem(t.due)<0).length,ac=clients.filter(c=>c.owner===m.n).length;let wl='Free',wc='wf';if(op>=5){wl='Overloaded';wc='wo'}else if(op>=2){wl='Balanced';wc='wbl'}
+    return`<div class="tmc"><div class="av" style="background:${m.c}">${m.n.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div style="flex:1"><div class="tn">${m.n}</div><div class="tr">${ac} clients</div><div class="ts"><span class="tst">Open: <strong>${op}</strong></span><span class="tst">Done: <strong>${dn}</strong></span><span class="tst" ${ov>0?'style="color:var(--red)"':''}>Overdue: <strong>${ov}</strong></span></div></div><span class="wb ${wc}">${wl}</span></div>`}).join('');
+}
+
+// ── PODCAST ──
+function rPods(){
+  document.getElementById('pdList').innerHTML=pods.length?pods.map(p=>{function sc(s){return s==='Done'?'dn':s==='In Progress'?'wp':'pd'}function si(s){return s==='Done'?'&#10003;':s==='In Progress'?'&#9998;':'&#9744;'}
+    return`<div class="pc"><div class="pcn">${p.client}</div><div class="pcd">${p.comp||''} &middot; Rec: ${p.rec?fmtD(p.rec):'TBD'} &middot; Editor: ${p.editor||'TBD'}</div><div class="psg"><div class="ps ${sc(p.pre)}">${si(p.pre)} Pre-Analysis</div><div class="ps ${sc(p.recording)}">${si(p.recording)} Recording</div><div class="ps ${sc(p.edit)}">${si(p.edit)} Editing</div><div class="ps ${sc(p.social)}">${si(p.social)} Social</div></div>${p.notes?`<div style="font-size:11px;color:var(--text3);margin-top:6px">${p.notes}</div>`:''}</div>`}).join(''):'<div class="empty"><div class="empty-icon">&#127908;</div>No podcast episodes yet.</div>';
+}
+
+// ── MODALS ──
+function clMo(e){if(e.target===document.getElementById('moO'))document.getElementById('moO').classList.remove('sh')}
+function shMo(h){document.getElementById('moC').innerHTML='<div class="mh"></div>'+h;document.getElementById('moO').classList.add('sh')}
+function closeMo(){document.getElementById('moO').classList.remove('sh')}
+
+function openAdd(){
+  const at=document.querySelector('.tc.on').id;
+  if(at==='tab-task')oAT();
+  else if(at==='tab-comm')oACm();
+  else if(at==='tab-pod')oAP();
+  else oAC();
+}
+
+// Add Client
+function oAC(){shMo(`<h2>&#128100; Add New Client</h2>
+<div class="fg"><label class="fl">Client Name</label><input class="fi" id="f-n" placeholder="Full name"></div>
+<div class="fg"><label class="fl">Company</label><input class="fi" id="f-co" placeholder="Company name"></div>
+<div class="fr"><div class="fg"><label class="fl">Contact</label><input class="fi" id="f-ct" placeholder="Email / phone"></div>
+<div class="fg"><label class="fl">Lead Source</label><select class="fs" id="f-src"><option>Referral</option><option>LinkedIn</option><option>Website</option><option>Cold Outreach</option><option>Event</option><option>Partner</option><option>Other</option></select></div></div>
+<div class="fr"><div class="fg"><label class="fl">Owner</label><select class="fs" id="f-ow">${TM.map(t=>`<option ${t.n===curU?'selected':''}>${t.n}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Priority</label><select class="fs" id="f-pr"><option>Medium</option><option>High</option><option>Low</option></select></div></div>
+<div class="fg"><label class="fl">Follow-Up Date</label><input class="fi" id="f-fu" type="date"></div>
+<div class="fg"><label class="fl">Notes</label><textarea class="fta" id="f-nt" placeholder="Details..."></textarea></div>
+<button class="btn bp" onclick="svAC()">Add Client</button>`)}
+
+function svAC(){const n=document.getElementById('f-n').value.trim(),co=document.getElementById('f-co').value.trim();if(!n||!co)return alert('Name and Company required');const td=new Date().toISOString().split('T')[0];
+  clients.push({id:Date.now(),name:n,comp:co,contact:document.getElementById('f-ct').value,src:document.getElementById('f-src').value,stage:"1. Invite to Podcast",status:"Not Started",owner:document.getElementById('f-ow').value,pri:document.getElementById('f-pr').value,start:td,end:"",updBy:curU,updDt:td,next:"Send podcast invite",follow:document.getElementById('f-fu').value,notes:document.getElementById('f-nt').value});
+  logA(n,"New Client","—","Added to pipeline");closeMo();rAll()}
+
+// Edit Client
+function oEC(id){const c=clients.find(x=>x.id===id);if(!c)return;
+  shMo(`<h2>${c.name}</h2><div style="font-size:12px;color:var(--text3);margin:-8px 0 14px">${c.comp} &middot; ${c.contact}</div>
+<div class="fr"><div class="fg"><label class="fl">Stage</label><select class="fs" id="e-st">${ST.map(s=>`<option ${s===c.stage?'selected':''}>${s}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Status</label><select class="fs" id="e-s">${STATS.map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></div></div>
+<div class="fr"><div class="fg"><label class="fl">Owner</label><select class="fs" id="e-o">${TM.map(t=>`<option ${t.n===c.owner?'selected':''}>${t.n}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Priority</label><select class="fs" id="e-p">${PRI.map(p=>`<option ${p===c.pri?'selected':''}>${p}</option>`).join('')}</select></div></div>
+<div class="fg"><label class="fl">Next Action</label><input class="fi" id="e-nx" value="${c.next||''}"></div>
+<div class="fr"><div class="fg"><label class="fl">Follow-Up Date</label><input class="fi" id="e-fu" type="date" value="${c.follow||''}"></div>
+<div class="fg"><label class="fl">Expected End</label><input class="fi" id="e-en" type="date" value="${c.end||''}"></div></div>
+<div class="fg"><label class="fl">Notes</label><textarea class="fta" id="e-nt">${c.notes||''}</textarea></div>
+<div class="br"><button class="btn bs" onclick="svEC(${id})">Save Changes</button><button class="btn bo" onclick="closeMo()">Cancel</button></div>`)}
+
+function svEC(id){const c=clients.find(x=>x.id===id);const td=new Date().toISOString().split('T')[0];const ns=document.getElementById('e-st').value,nst=document.getElementById('e-s').value,no=document.getElementById('e-o').value,np=document.getElementById('e-p').value;
+  if(c.stage!==ns)logA(c.name,"Stage",c.stage,ns);if(c.status!==nst)logA(c.name,"Status",c.status,nst);if(c.owner!==no)logA(c.name,"Owner",c.owner,no);
+  c.stage=ns;c.status=nst;c.owner=no;c.pri=np;c.next=document.getElementById('e-nx').value;c.follow=document.getElementById('e-fu').value;c.end=document.getElementById('e-en').value;c.notes=document.getElementById('e-nt').value;c.updBy=curU;c.updDt=td;save();closeMo();rAll()}
+
+// Add Task
+function oAT(){shMo(`<h2>&#9745; Add Task</h2>
+<div class="fg"><label class="fl">Description</label><input class="fi" id="ft-d" placeholder="What needs to be done?"></div>
+<div class="fr"><div class="fg"><label class="fl">Client</label><select class="fs" id="ft-c">${clients.map(c=>`<option>${c.name}</option>`).join('')}${clients.length===0?'<option>— Add a client first —</option>':''}</select></div>
+<div class="fg"><label class="fl">Stage</label><select class="fs" id="ft-st">${ST.map(s=>`<option>${s}</option>`).join('')}</select></div></div>
+<div class="fr"><div class="fg"><label class="fl">Assign To</label><select class="fs" id="ft-a">${TM.map(t=>`<option ${t.n===curU?'selected':''}>${t.n}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Priority</label><select class="fs" id="ft-p"><option>Medium</option><option>High</option><option>Low</option></select></div></div>
+<div class="fr"><div class="fg"><label class="fl">Start Date</label><input class="fi" id="ft-s" type="date"></div>
+<div class="fg"><label class="fl">Due Date</label><input class="fi" id="ft-du" type="date"></div></div>
+<div class="fg"><label class="fl">Comments</label><textarea class="fta" id="ft-cm" placeholder="Details..."></textarea></div>
+<button class="btn bp" onclick="svAT()">Add Task</button>`)}
+
+function svAT(){const d=document.getElementById('ft-d').value.trim();if(!d)return alert('Description required');
+  tasks.push({id:"T-"+String(tasks.length+1).padStart(3,'0'),client:document.getElementById('ft-c').value,stage:document.getElementById('ft-st').value,desc:d,to:document.getElementById('ft-a').value,by:curU,status:"Not Started",pri:document.getElementById('ft-p').value,start:document.getElementById('ft-s').value,due:document.getElementById('ft-du').value,done:"",dep:"",com:document.getElementById('ft-cm').value});
+  logA(document.getElementById('ft-c').value,"New Task","—",d);closeMo();rAll()}
+
+// Edit Task
+function oET(id){const t=tasks.find(x=>x.id===id);if(!t)return;
+  shMo(`<h2>${t.id}: ${t.desc}</h2><div style="font-size:12px;color:var(--text3);margin:-8px 0 14px">${t.client} &middot; By ${t.by}</div>
+<div class="fr"><div class="fg"><label class="fl">Status</label><select class="fs" id="et-s">${STATS.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Priority</label><select class="fs" id="et-p">${PRI.map(p=>`<option ${p===t.pri?'selected':''}>${p}</option>`).join('')}</select></div></div>
+<div class="fr"><div class="fg"><label class="fl">Assign To</label><select class="fs" id="et-a">${TM.map(m=>`<option ${m.n===t.to?'selected':''}>${m.n}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Due Date</label><input class="fi" id="et-du" type="date" value="${t.due||''}"></div></div>
+<div class="fg"><label class="fl">Comments</label><textarea class="fta" id="et-cm">${t.com||''}</textarea></div>
+<div class="br"><button class="btn bs" onclick="svET('${t.id}')">Save</button><button class="btn bo" onclick="closeMo()">Cancel</button></div>`)}
+
+function svET(id){const t=tasks.find(x=>x.id===id);const ns=document.getElementById('et-s').value,na=document.getElementById('et-a').value;
+  if(t.status!==ns)logA(t.client,"Task Status",t.status,ns);if(t.to!==na)logA(t.client,"Task Assign",t.to,na);
+  t.status=ns;t.pri=document.getElementById('et-p').value;t.to=na;t.due=document.getElementById('et-du').value;t.com=document.getElementById('et-cm').value;if(ns==='Completed')t.done=new Date().toISOString().split('T')[0];save();closeMo();rAll()}
+
+// Add Communication
+function oACm(){shMo(`<h2>&#128172; Log Communication</h2>
+<div class="fr"><div class="fg"><label class="fl">Client</label><select class="fs" id="cm-c">${clients.map(c=>`<option>${c.name}</option>`).join('')}${clients.length===0?'<option>— Add a client first —</option>':''}</select></div>
+<div class="fg"><label class="fl">Type</label><select class="fs" id="cm-t"><option>Call</option><option>Email</option><option>Meeting</option><option>Note</option></select></div></div>
+<div class="fg"><label class="fl">Summary</label><textarea class="fta" id="cm-s" placeholder="What was discussed? Key takeaways..."></textarea></div>
+<div class="fg"><label class="fl">Date</label><input class="fi" id="cm-d" type="date" value="${new Date().toISOString().split('T')[0]}"></div>
+<button class="btn bp" onclick="svACm()">Log Communication</button>`)}
+
+function svACm(){const s=document.getElementById('cm-s').value.trim();if(!s)return alert('Summary required');
+  const cl=document.getElementById('cm-c').value;
+  comms.unshift({client:cl,type:document.getElementById('cm-t').value,summary:s,date:fmtD(document.getElementById('cm-d').value),by:curU});
+  logA(cl,"Communication","—",document.getElementById('cm-t').value+": "+s.substring(0,40));save();closeMo();rAll()}
+
+// Add Podcast
+function oAP(){shMo(`<h2>&#127908; Add Podcast Episode</h2>
+<div class="fr"><div class="fg"><label class="fl">Client</label><select class="fs" id="pd-c">${clients.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Editor</label><select class="fs" id="pd-e">${TM.map(t=>`<option>${t.n}</option>`).join('')}</select></div></div>
+<div class="fg"><label class="fl">Recording Date</label><input class="fi" id="pd-d" type="date"></div>
+<div class="fg"><label class="fl">Notes</label><textarea class="fta" id="pd-n" placeholder="Episode details..."></textarea></div>
+<button class="btn bp" onclick="svAP()">Add Episode</button>`)}
+
+function svAP(){const cl=document.getElementById('pd-c').value;if(!cl)return;
+  const c=clients.find(x=>x.name===cl);
+  pods.push({client:cl,comp:c?c.comp:'',rec:document.getElementById('pd-d').value,pre:"Not Started",recording:"Not Started",edit:"Not Started",social:"Not Started",editor:document.getElementById('pd-e').value,notes:document.getElementById('pd-n').value});
+  logA(cl,"Podcast","—","Episode added");save();closeMo();rAll()}
+
+function rAll(){rDash();rClients();rTasks();rTeam();rPods();rComms()}
+document.getElementById('ddt').textContent=new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+rAll();
+</script>
+</body>
+</html>
